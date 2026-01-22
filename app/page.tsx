@@ -16,13 +16,13 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <div className="mt-10 rounded border p-4 text-sm opacity-80">
+      {/* <div className="mt-10 rounded border p-4 text-sm opacity-80">
         <div className="font-semibold">Week 6 Lab Starter</div>
         <p className="mt-2">
           This repo contains placeholders. Follow the Week 6 Lab instructions
           and replace TODO sections step-by-step.
         </p>
-      </div>
+      </div> */}
     </main>
   );
 }

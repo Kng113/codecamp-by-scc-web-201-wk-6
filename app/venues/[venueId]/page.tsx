@@ -1,6 +1,13 @@
 import { BookingPanel } from "@/components/booking/BookingPanel";
 import { getVenueById } from "@/lib/venues/venueRepo";
 
+import { getVenues } from "@/lib/venues/venueRepo";
+
+export async function generateStaticParams() {
+  const venues = await getVenues();
+  return venues.map((v) => ({ venueId: v.id }));
+}
+
 export default async function VenueDetailPage({
   params,
 }: {
