@@ -6,10 +6,10 @@ export default function VenuesPage() {
     <main className="mx-auto max-w-3xl p-6">
       <h1 className="text-2xl font-semibold">Venues</h1>
 
-      <p className="mt-2 opacity-80">
+      {/* <p className="mt-2 opacity-80">
         TODO: Replace this page during Lab Step 6 with the server component that
         calls <span className="font-mono">getVenues()</span>.
-      </p>
+      </p> */}
 
       <ul className="mt-4 space-y-3">
         {venues.map((v) => (

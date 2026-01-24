@@ -21,4 +21,12 @@ export const venues: Venue[] = [
     courts: [{ id: "court-1", name: "Court 1" }],
     slotTimes: ["07:00", "08:00", "09:00", "10:00", "16:00", "17:00"],
   },
+    {
+    id: "xyz",
+    name: "xyz tennis Club",
+    sport: "Basketball",
+    locationHint: "Xyz Marg",
+    courts: [{ id: "court-1a", name: "Court 1a" }],
+    slotTimes: ["08:00", "09:00", "10:00", "16:00", "17:00"],
+  },
 ];

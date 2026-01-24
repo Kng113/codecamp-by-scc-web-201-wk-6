@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getVenueById } from "@/lib/venues/venueRepo";
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ venueId: string }> }
 ) {
   const { venueId } = await params;
