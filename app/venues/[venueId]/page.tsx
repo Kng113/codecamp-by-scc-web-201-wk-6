@@ -12,9 +12,11 @@ export async function generateStaticParams() {
 export default async function VenueDetailPage({
   params,
 }: {
-  params: { venueId: string };
+  params: Promise<{ venueId: string }>;
 }) {
-  const venue = await getVenueById(params.venueId);
+  const { venueId } = await params
+  const venue = await getVenueById(venueId);
+  console.log("venue id is: ",venue);
 
   if (!venue) {
     //console.log("Venue not found:")

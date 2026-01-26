@@ -23,7 +23,7 @@ export const venues: Venue[] = [
   },
     {
     id: "xyz",
-    name: "xyz tennis Club",
+    name: "xyz bball Club",
     sport: "Basketball",
     locationHint: "Xyz Marg",
     courts: [{ id: "court-1a", name: "Court 1a" }],
