@@ -10,7 +10,9 @@ export const venues: Venue[] = [
     name: "Sitapaila Recreation Center",
     sport: "Futsal",
     locationHint: "Sitapaila, near sitapaila mandir",
-    courts: [{ id: "court-a", name: "Court A" }],
+    courts: [{ id: "court-a", name: "Court A" },
+             { id: "court-b", name: "Court B" },
+    ],
     slotTimes: ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00"],
   },
     {

@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { venues } from "@/data/venues";
-
+import VenuesFilterBar from "@/components/venues/VenuesFilterBar";
+import { Suspense } from "react";
+ 
 export default function VenuesPage() {
+  
   return (
     <main className="mx-auto max-w-3xl p-6">
-      <h1 className="text-2xl font-semibold">Venues</h1>
-
-      {/* <p className="mt-2 opacity-80">
-        TODO: Replace this page during Lab Step 6 with the server component that
-        calls <span className="font-mono">getVenues()</span>.
-      </p> */}
-
+      <Suspense fallback={<Loading />}>
+        <div>
+          <VenuesFilterBar />
+          
+        </div>
+      </Suspense>
+    <h1 className="text-2xl font-semibold">Venues</h1>
       <ul className="mt-4 space-y-3">
         {venues.map((v) => (
           <li key={v.id} className="rounded border p-4">
@@ -31,4 +34,7 @@ export default function VenuesPage() {
       </ul>
     </main>
   );
+}
+function Loading() {
+  return <h2>🌀 Loading...</h2>;
 }

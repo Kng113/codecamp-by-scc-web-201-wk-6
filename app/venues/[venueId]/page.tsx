@@ -16,7 +16,7 @@ export default async function VenueDetailPage({
 }) {
   const { venueId } = await params
   const venue = await getVenueById(venueId);
-  console.log("venue id is: ",venue);
+  // console.log("venue id is: ",venue);
 
   if (!venue) {
     //console.log("Venue not found:")
