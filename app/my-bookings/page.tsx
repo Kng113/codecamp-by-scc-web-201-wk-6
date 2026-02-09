@@ -2,28 +2,27 @@ import { redirect } from 'next/navigation';
 import { Booking } from "@/lib/booking/bookingTypes";
 import MyBookingsClient from '@/components/booking/MyBookingsClient';
 
-
 // export const metadata = {
 //     title: 'My Bookings',
 //     description: 'View and manage your bookings',
 // };
 
-// async function getBookings(userId: string) {
-//     try {
-//         const response = await fetch(`${process.env.API_URL}/bookings/${userId}`, {
-//             headers: {
-//                 'Authorization': `Bearer ${process.env.API_TOKEN}`,
-//             },
-//             cache: 'no-store',
-//         });
+async function getBookings() { //userID
+    try {
+        const response = await fetch(`${process.env.API_URL}/my-bookings/`, { //${userId}
+            headers: {
+                'Authorization': `Bearer ${process.env.API_TOKEN}`,
+            },
+            cache: 'no-store',
+        });
 
-//         if (!response.ok) throw new Error('Failed to fetch bookings');
-//         return response.json();
-//     } catch (error) {
-//         console.error('Error fetching bookings:', error);
-//         return [];
-//     }
-// }
+        if (!response.ok) throw new Error('Failed to fetch bookings');
+        return response.json();
+    } catch (error) {
+        console.error('Error fetching bookings:', error);
+        return [];
+    }
+}
 
 export default async function MyBookingsPage() {
     // return <MyBookingsClient />;
@@ -35,7 +34,7 @@ export default async function MyBookingsPage() {
     // }
 
     // const bookings = await getBookings(userId);
-    const bookings: Booking[] = []; // Replace with actual data fetching logic
+    const bookings: Booking[] = await getBookings(); // Replace with actual data fetching logic
 
     return (
         <main className="container mx-auto py-8">
@@ -47,7 +46,7 @@ export default async function MyBookingsPage() {
                 <section className="mt-6 rounded border p-4">
                         <h2 className="font-semibold">Booking lists</h2>
                         <MyBookingsClient  />
-                      </section>
+                </section>
             )}
         </main>
     );

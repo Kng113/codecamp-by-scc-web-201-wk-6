@@ -2,138 +2,114 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Venue } from "@/lib/venues/venueTypes";
-import { Booking } from "@/lib/booking/bookingTypes";
+import { db } from "@/lib/firebase/firestore";
 import {
-  addBooking,
-  loadBookingStore,
-  removeBooking,
-} from "@/lib/booking/bookingStorage";
-import { isSlotBooked, validateBookingAttempt } from "@/lib/booking/bookingCheck";
+  collection,
+  onSnapshot,
+  query,
+  where,
+} from "firebase/firestore";
 
-function makeId() {
-  return Math.random().toString(16).slice(2);
+type FirestoreBooking = {
+  id: string;
+  venueId: string;
+  courtId: string;
+  slotTime: string;
+};
+
+function toBookingId(venueId: string, courtId: string, slotTime: string) {
+  const safeTime = slotTime.replace(":", "-");
+  return `${venueId}__${courtId}__${safeTime}`;
 }
 
 export function BookingPanel({ venue }: { venue: Venue }) {
-  const [bookings, setBookings] = useState<Booking[]>(
-  //   () => {
-  //   const store = loadBookingStore();
-  //   return store.bookings;
-  // });
-    []);
   const [selectedCourtId, setSelectedCourtId] = useState(venue.courts[0]?.id ?? "");
+  const [bookings, setBookings] = useState<FirestoreBooking[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [busySlotTime, setBusySlotTime] = useState<string | null>(null);
 
-
+  // Realtime listener: bookings for (venueId + selectedCourtId)
   useEffect(() => {
-    const store = loadBookingStore();
-    setBookings(store.bookings);
-  }, []);
-    const venueBookings = useMemo(() => {
-    return bookings.filter((b) => b.venueId === venue.id);
-  }, [bookings, venue.id]);
-  
-  // const courtId = selectedCourtId;
-  // const venueId = venue.id;
-  // const [slots, setSlots] = useState<Slot[]>([])
-  // const [loading, setLoading] = useState(true)
-  // //const [error, setError] = useState<string | null>(null)
+    if (!selectedCourtId) return;
 
-  // useEffect(() => {
-  //   async function loadAvailability() {
-  //     try {
-  //       setLoading(true)
-
-  //       const res = await fetch(
-  //         `/api/availability?venueId=${venue.id}&courtId=${selectedCourtId}`
-  //       )
-
-  //       if (!res.ok) {
-  //         throw new Error('Failed to load availability')
-  //       }
-
-  //       const data = await res.json()
-  //       setSlots(data.slots)
-  //     } catch (err) {
-  //       setError('Could not load availability')
-  //     } finally {
-  //       setLoading(false)
-  //     }
-  //   }
-
-  //   loadAvailability()
-  // }, [venue, selectedCourtId])
-
-  // if (loading) {
-  //   return <p className="text-sm text-black/60">Loading slots…</p>
-  // }
-
-  // if (error) {
-  //   return <p className="text-sm text-red-600">{error}</p>
-  // }
-
-  // function isBooked(courtId: string, slotTime: string) {
-  //   return venueBookings.some((b) => b.courtId === courtId && b.slotTime === slotTime);
-  // }
-
-  function handleBook(slotTime: string) {
-    setError(null);
-
-    if (!selectedCourtId) {
-      setError("Select a court first.");
-      return;
-    }
-    // if (isBooked(selectedCourtId, slotTime)) {
-    //   setError("That slot is already booked.");
-    //   return;
-    // }
-    // if (isSlotBooked(bookings,venue.id,selectedCourtId, slotTime)) {
-    //   setError("That slot is already booked.");
-    //   return;
-    // }
-    const validation = validateBookingAttempt(
-      venueBookings.map((b) => ({
-        venueId: b.venueId,
-        courtId: b.courtId,
-        slotTime: b.slotTime,
-      })),
-      venue.id,
-      selectedCourtId,
-      slotTime
+    const q = query(
+      collection(db, "bookings"),
+      where("venueId", "==", venue.id),
+      where("courtId", "==", selectedCourtId)
     );
-    if (!validation.valid) {
-      setError(validation.message || "Invalid booking attempt.");
-      return;
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const next = snap.docs.map((d) => {
+          const data = d.data() as any;
+          return {
+            id: d.id,
+            venueId: data.venueId,
+            courtId: data.courtId,
+            slotTime: data.slotTime,
+          } as FirestoreBooking;
+        });
+        setBookings(next);
+      },
+      () => {
+        setError("Failed to listen to bookings. Check Firestore rules.");
+      }
+    );
+
+    return () => unsub();
+  }, [venue.id, selectedCourtId]);
+
+  const bookedSlots = useMemo(() => {
+    const set = new Set<string>();
+    for (const b of bookings) set.add(b.slotTime);
+    return set;
+  }, [bookings]);
+
+  async function book(slotTime: string) {
+    setError(null);
+    setBusySlotTime(slotTime);
+
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          venueId: venue.id,
+          courtId: selectedCourtId,
+          slotTime,
+        }),
+      });
+
+      if (res.status === 409) {
+        setError("That slot is already booked.");
+        return;
+      }
+
+      if (!res.ok) {
+        setError("Booking failed. Try again.");
+        return;
+      }
+    } finally {
+      setBusySlotTime(null);
     }
-
-    const newBooking: Booking = {
-      id: makeId(),
-      venueId: venue.id,
-      courtId: selectedCourtId,
-      slotTime,
-      createdAtISO: new Date().toISOString(),
-    };
-
-    addBooking(newBooking);
-
-    // reload from storage (simple and reliable for now)
-    const store = loadBookingStore();
-    setBookings(store.bookings);
   }
 
-  function handleCancel(slotTime: string) {
+  async function cancel(slotTime: string) {
     setError(null);
+    setBusySlotTime(slotTime);
 
-    const existing = venueBookings.find(
-      (b) => b.courtId === selectedCourtId && b.slotTime === slotTime
-    );
+    try {
+      const bookingId = toBookingId(venue.id, selectedCourtId, slotTime);
+      const res = await fetch(`/api/bookings/${bookingId}`, { method: "DELETE" });
 
-    if (!existing) return;
-
-    removeBooking(existing.id);
-
-    const store = loadBookingStore();
-    setBookings(store.bookings);
+      if (!res.ok) {
+        setError("Cancel failed. Try again.");
+        return;
+      }
+    } finally {
+      setBusySlotTime(null);
+    }
   }
 
   return (
@@ -153,7 +129,7 @@ export function BookingPanel({ venue }: { venue: Venue }) {
         </select>
 
         <div className="text-sm opacity-70">
-          Slots: {venue.slotTimes.length}
+          Live updates: on
         </div>
       </div>
 
@@ -165,36 +141,35 @@ export function BookingPanel({ venue }: { venue: Venue }) {
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {venue.slotTimes.map((slotTime) => {
-          // const booked = isBooked(selectedCourtId, slotTime);
-          const booked = isSlotBooked(
-            venueBookings.map((b) => ({
-              venueId: b.venueId,
-              courtId: b.courtId,
-              slotTime: b.slotTime,
-            })),
-            venue.id,
-            selectedCourtId,
-            slotTime
-          );
+          const isBooked = bookedSlots.has(slotTime);
+          const isBusy = busySlotTime === slotTime;
+
           return (
             <div key={slotTime} className="rounded border p-2">
               <div className="text-sm font-semibold">{slotTime}</div>
+
               <div className="mt-2">
-                {booked ? (
+                {isBooked ? (
                   <button
                     className="w-full rounded border px-2 py-1 text-sm"
-                    onClick={() => handleCancel(slotTime)}
+                    disabled={isBusy}
+                    onClick={() => cancel(slotTime)}
                   >
-                    Cancel
+                    {isBusy ? "Cancelling..." : "Cancel"}
                   </button>
                 ) : (
                   <button
                     className="w-full rounded bg-black px-2 py-1 text-sm text-white"
-                    onClick={() => handleBook(slotTime)}
+                    disabled={isBusy}
+                    onClick={() => book(slotTime)}
                   >
-                    Book
+                    {isBusy ? "Booking..." : "Book"}
                   </button>
                 )}
+              </div>
+
+              <div className="mt-2 text-xs opacity-70">
+                {isBooked ? "Booked" : "Available"}
               </div>
             </div>
           );
@@ -202,53 +177,18 @@ export function BookingPanel({ venue }: { venue: Venue }) {
       </div>
 
       <div className="mt-6">
-        <h3 className="text-sm font-semibold">Current bookings (this venue)</h3>
+        <h3 className="text-sm font-semibold">Bookings (this court)</h3>
         <ul className="mt-2 space-y-1 text-sm opacity-80">
-          {venueBookings.length === 0 ? (
+          {bookings.length === 0 ? (
             <li>No bookings yet.</li>
           ) : (
-            venueBookings.slice(0, 8).map((b) => (
-              <li key={b.id}>
-                {b.slotTime} • {b.courtId}
-              </li>
-            ))
+            bookings
+              .slice(0, 8)
+              .sort((a, b) => a.slotTime.localeCompare(b.slotTime))
+              .map((b) => <li key={b.id}>{b.slotTime}</li>)
           )}
         </ul>
       </div>
-      {/* <div className="space-y-2">
-      {slots.map(slot => (
-        <button
-          key={slot.slotTime}
-          disabled={slot.isBooked}
-          className={`w-full rounded border px-3 py-2 text-sm text-left
-            ${
-              slot.isBooked
-                ? 'cursor-not-allowed bg-black/5 text-black/40'
-                : 'hover:bg-black/5'
-            }`}
-        >
-          {slot.slotTime}
-          {slot.isBooked && ' • Booked'}
-        </button>
-        ))}
-      </div> */}
     </div>
   );
 }
-
-// import { Venue } from "@/lib/venues/venueTypes";
-
-// export function BookingPanel({ venue }: { venue: Venue }) {
-//   return (
-//     <div className="mt-4 rounded border p-3 text-sm opacity-80">
-//       <div className="font-semibold">BookingPanel (placeholder)</div>
-//       <p className="mt-2">
-//         Venue: <span className="font-mono">{venue.id}</span>
-//       </p>
-//       <p className="mt-2">
-//         TODO: Replace this file during Lab Step 10 with the full client booking
-//         UI (useState/useEffect/localStorage).
-//       </p>
-//     </div>
-//   );
-// }

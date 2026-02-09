@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { venues } from "@/data/venues";
+import { getVenues } from "@/lib/venues/venueRepo";
 import VenuesFilterBar from "@/components/venues/VenuesFilterBar";
 import { Suspense } from "react";
  
 export default function VenuesPage() {
+  // const venues = getVenues;
   
   return (
     <main className="mx-auto max-w-3xl p-6">
