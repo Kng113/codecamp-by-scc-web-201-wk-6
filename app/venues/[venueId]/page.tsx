@@ -25,6 +25,7 @@ export default async function VenueDetailPage({
 
   return (
     <main className="mx-auto max-w-3xl p-6">
+
       <h1 className="text-2xl font-semibold">{venue.name}</h1>
       <p className="mt-1 opacity-75">
         {venue.sport} • {venue.locationHint}

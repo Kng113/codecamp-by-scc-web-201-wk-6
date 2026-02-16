@@ -28,6 +28,8 @@ export function BookingPanel({ venue }: { venue: Venue }) {
   const [error, setError] = useState<string | null>(null);
   const [busySlotTime, setBusySlotTime] = useState<string | null>(null);
 
+  // console.log(process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
+
   // Realtime listener: bookings for (venueId + selectedCourtId)
   useEffect(() => {
     if (!selectedCourtId) return;

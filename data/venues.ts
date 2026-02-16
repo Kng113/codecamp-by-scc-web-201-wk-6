@@ -1,10 +1,9 @@
 import { Venue } from "@/lib/venues/venueTypes";
 
-// /**
-//  * Week 6 Lab Starter Note:
-//  * Students will expand/adjust this list in Lab Step 4.2.
-//  */
 export const venues: Venue[] = [
+    
+    //console.log(">>>>>>>>>>>Venue docs snap:", snap);
+    // snap.docs.map((d) => venueFromDoc(d.id, d.data()))
     
 //   {
 //     id: "sitapaila-recre",
