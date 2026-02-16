@@ -3,20 +3,21 @@ import Link from "next/link";
 import { getVenues } from "@/lib/venues/venueRepo";
 import VenuesFilterBar from "@/components/venues/VenuesFilterBar";
 import { Suspense } from "react";
+import Loading from "./[venueId]/loading";
  
 export default async function VenuesPage() {
   const venues = await getVenues();
-  console.log(venues)
+  // console.log(venues)
   
   return (
     <main className="mx-auto max-w-3xl p-6">
       <Suspense fallback={<Loading />}>
         <div>
-          <VenuesFilterBar />
-          
+          <VenuesFilterBar />          
         </div>
       </Suspense>
-    <h1 className="text-2xl font-semibold">Venues</h1>
+
+      <h1 className="text-2xl font-semibold">Venues</h1>
       <ul className="mt-4 space-y-3">
         {venues.map((v) => (
           <li key={v.id} className="rounded border p-4">
@@ -38,6 +39,6 @@ export default async function VenuesPage() {
     </main>
   );
 }
-function Loading() {
-  return <h2>🌀 Loading...</h2>;
-}
+// function Loading() {
+//   return <h2>🌀 Loading...</h2>;
+// }

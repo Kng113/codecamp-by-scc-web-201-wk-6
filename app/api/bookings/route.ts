@@ -13,8 +13,11 @@ export async function POST(req: Request) {
     const venueId = String(body.venueId ?? "");
     const courtId = String(body.courtId ?? "");
     const slotTime = String(body.slotTime ?? "");
+    const customerName = String(body.customerName ?? "");
+    const customerPhone = String(body.customerPhone ?? "");
+    const clientId = String(body.clientId ?? "");
 
-    if (!venueId || !courtId || !slotTime) {
+    if (!venueId || !courtId || !slotTime || !customerName || !customerPhone || !clientId) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
 
@@ -33,6 +36,9 @@ export async function POST(req: Request) {
         courtId,
         slotTime,
         createdAt: serverTimestamp(),
+        customerName,
+        customerPhone,
+        clientId,
       });
     });
 

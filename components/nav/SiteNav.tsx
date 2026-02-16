@@ -13,6 +13,9 @@ export function SiteNav() {
         <Link href="/my-bookings" className="underline opacity-80 hover:opacity-100">
           My Bookings
         </Link>
+        <Link href="/ops" className="underline opacity-80 hover:opacity-100">
+          Ops Dashboard
+        </Link>
       </nav>
     </header>
   );

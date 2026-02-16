@@ -9,12 +9,16 @@ import {
   query,
   where,
 } from "firebase/firestore";
+import { getOrCreateClientId } from "@/lib/booking/clientId";
 
 type FirestoreBooking = {
   id: string;
   venueId: string;
   courtId: string;
   slotTime: string;
+  customerName: string;
+  customerPhone: string;
+  clientId: string;
 };
 
 function toBookingId(venueId: string, courtId: string, slotTime: string) {
@@ -27,6 +31,16 @@ export function BookingPanel({ venue }: { venue: Venue }) {
   const [bookings, setBookings] = useState<FirestoreBooking[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busySlotTime, setBusySlotTime] = useState<string | null>(null);
+
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [clientId, setClientId] = useState<string>("");
+
+  useEffect(() => {
+    const id = getOrCreateClientId();
+    setClientId(id);
+  }, []);
+
 
   // console.log(process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
 
@@ -50,6 +64,9 @@ export function BookingPanel({ venue }: { venue: Venue }) {
             venueId: data.venueId,
             courtId: data.courtId,
             slotTime: data.slotTime,
+            customerName: data.customerName,
+            customerPhone: data.customerPhone,
+            clientId: data.clientId,
           } as FirestoreBooking;
         });
         setBookings(next);
@@ -70,6 +87,17 @@ export function BookingPanel({ venue }: { venue: Venue }) {
 
   async function book(slotTime: string) {
     setError(null);
+
+    if (!clientId) {
+    setError("Client not ready. Refresh the page.");
+    return;
+    }
+
+    if (!customerName.trim() || !customerPhone.trim()) {
+      setError("Please enter your name and phone number.");
+      return;
+    }
+    
     setBusySlotTime(slotTime);
 
     try {
@@ -80,6 +108,9 @@ export function BookingPanel({ venue }: { venue: Venue }) {
           venueId: venue.id,
           courtId: selectedCourtId,
           slotTime,
+          customerName,
+          customerPhone,
+          clientId,
         }),
       });
 
@@ -92,7 +123,10 @@ export function BookingPanel({ venue }: { venue: Venue }) {
         setError("Booking failed. Try again.");
         return;
       }
-    } finally {
+      setCustomerName("");
+      setCustomerPhone("");
+    } 
+    finally {
       setBusySlotTime(null);
     }
   }
@@ -116,6 +150,26 @@ export function BookingPanel({ venue }: { venue: Venue }) {
 
   return (
     <div className="mt-4">
+      <section className="mb-4 flex flex-col gap-2">
+        <input
+        type="text"
+        placeholder="Enter your name..."
+        value={customerName}
+        onChange={(e) => setCustomerName(e.target.value)}
+        className="border rounded px-2 py-1 w-full"
+        />
+
+        <input
+        type="tel"
+        placeholder="Enter your phone number..."
+        value={customerPhone}
+        onChange={(e) => setCustomerPhone(e.target.value)}
+        className="border rounded px-2 py-1 w-full"
+        />
+      </section>
+
+      
+
       <div className="flex flex-wrap items-center gap-3">
         <label className="text-sm font-semibold">Court</label>
         <select
