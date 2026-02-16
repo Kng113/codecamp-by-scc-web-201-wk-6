@@ -1,23 +1,28 @@
-import { redirect } from 'next/navigation';
+// import { redirect } from 'next/navigation';
 import { Booking } from "@/lib/booking/bookingTypes";
 import MyBookingsClient from '@/components/booking/MyBookingsClient';
 
-// export const metadata = {
-//     title: 'My Bookings',
-//     description: 'View and manage your bookings',
-// };
+export const metadata = {
+    title: 'My Bookings',
+    description: 'View and manage your bookings',
+};
 
 async function getBookings() { //userID
     try {
-        const response = await fetch(`${process.env.API_URL}/my-bookings/`, { //${userId}
-            headers: {
-                'Authorization': `Bearer ${process.env.API_TOKEN}`,
-            },
-            cache: 'no-store',
-        });
-
-        if (!response.ok) throw new Error('Failed to fetch bookings');
+        const response = await fetch(`/api/bookings/`); //${userId}
+        // const response = await fetch(`/api/my-bookings/`); --- IGNORE ---
+        // const response = await fetch(`/api/bookings/${userId}`); --- IGNORE ---
         return response.json();
+        // const response = await fetch(`api/bookings/`, { //${userId}
+        //     method: 'GET',
+        //     // headers: {
+        //     //     'Authorization': `Bearer ${'user-token-here'}`, // Replace with actual auth token logic //${process.env.API_TOKEN}
+        //     // },
+        //     // cache: 'no-store',
+        // });
+
+        // if (!response.ok) throw new Error('Failed to fetch bookings');
+        // return response.json();
     } catch (error) {
         console.error('Error fetching bookings:', error);
         return [];
